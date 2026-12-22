@@ -1,0 +1,31 @@
+// Storybook wrote this file. Commit it.
+// Do not edit it, and do not write it with a script or with Storybook's APIs. Only Storybook CLI commands write it.
+// It records which Storybook CLI commands ran on this project. It does not have to match the Storybook version in package.json.
+// If a Storybook CLI command leaves this file unchanged, leave it as it is.
+{
+  "schema": 1,
+  "projectVersion": "11.0.8",
+  "decisions": {
+    "docs": {
+      "answer": "yes",
+      "version": "11.0.8"
+    },
+    "test": {
+      "answer": "declined",
+      "version": "11.0.8"
+    },
+    "onboarding": {
+      "answer": "declined",
+      "version": "11.0.8"
+    },
+    "a11y": {
+      "answer": "declined",
+      "version": "11.0.8"
+    },
+    "ai": {
+      "answer": "declined",
+      "version": "11.0.8"
+    }
+  },
+  "checksum": "096e44c697f96851b795f6d1ee15564712a9b1f1d3855dfd3cb8b123ac35d6ee"
+}

@@ -1,0 +1,102 @@
+# ローカル開発環境用の Docker Compose 定義
+# 起動: docker compose up -d --wait（初回は scripts/setup.sh を実行）
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      # サーバーサイドからはコンテナ間ネットワーク経由で API を呼ぶ
+      API_INTERNAL_BASE_URL: http://backend:8000
+      # ブラウザからはホストに公開したポート経由で API を呼ぶ
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:${BACKEND_PORT:-8000}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+      # Storybook（docker compose exec frontend npm run storybook -- --host 0.0.0.0 で起動）
+      - "127.0.0.1:${STORYBOOK_PORT:-6006}:6006"
+    volumes:
+      - ./frontend:/app
+      # 依存パッケージとビルドキャッシュはコンテナ内のものを使う（ホストと混在させない）
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 30s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      # Laravel の設定は backend/.env から読み込まれる。
+      # DB 接続情報はルートの .env から渡す（コンテナの環境変数は backend/.env より優先される）
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required}
+      DB_USERNAME: ${MYSQL_USER:?MYSQL_USER is required}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+      CORS_ALLOWED_ORIGINS: http://localhost:${FRONTEND_PORT:-3000}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(str_contains((string) @file_get_contents('http://127.0.0.1:8000/api/health'), '\"status\":\"ok\"') ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required}
+      MYSQL_USER: ${MYSQL_USER:?MYSQL_USER is required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # E2E テスト（docker compose --profile e2e run --rm e2e）
+  e2e:
+    profiles: ["e2e"]
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    working_dir: /e2e
+    environment:
+      CI: ${CI:-}
+      E2E_BASE_URL: http://localhost:${FRONTEND_PORT:-3000}
+      # ブラウザから見た localhost のポートを各コンテナへ転送する（tests/e2e/global-setup.ts）
+      E2E_PORT_FORWARDS: "${FRONTEND_PORT:-3000}=frontend:3000,${BACKEND_PORT:-8000}=backend:8000"
+    volumes:
+      - ./tests/e2e:/e2e
+      - /e2e/node_modules
+    ipc: host
+    command: ["sh", "-c", "npm ci && npx playwright test"]
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
