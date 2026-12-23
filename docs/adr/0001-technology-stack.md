@@ -26,7 +26,7 @@
 | Next.js | 16.5.3 | App Router。`create-next-app@16` で生成。Cache Components（`cacheComponents`）が既定で有効 |
 | React / React DOM | 19.3.1 | Next.js 16 の要件 |
 | TypeScript | **6.0.3**（最新は 7.1） | `typescript-eslint` 8.77 と `eslint-config-next` 16.5 の対応範囲が `>=4.8.4 <6.1.0` のため、7.x では Lint が動作しない。`strict: true` |
-| Tailwind CSS | 4.3.3 | Next.js 側は `@tailwindcss/turbopack`（create-next-app の既定）、Storybook（Vite）側は `@tailwindcss/vite` で処理する |
+| Tailwind CSS | 4.3.5 | Next.js 側は `@tailwindcss/turbopack`（create-next-app の既定）、Storybook（Vite）側は `@tailwindcss/vite` で処理する |
 | ESLint | **10.17.0** | 計画時は 9 系を予定していたが、ESLint 9 は npm 上でサポート終了（deprecated）と表示されていた。create-next-app 16.5 が ESLint 10 を標準採用しており、動作確認も成功したため 10 を採用した。ただし `eslint-config-next` が依存する `eslint-plugin-react` / `eslint-plugin-jsx-a11y` / `eslint-plugin-import` の `peerDependencies` は ESLint 9 までの宣言であり、**宣言上は対応範囲外**である。Lint の結果に異常があれば 9 系への切り戻しを検討する |
 | eslint-config-next | 16.5.3 | Next.js と同じバージョン |
 | Prettier | 3.10.3 | `eslint-config-prettier` 10 で ESLint との競合を無効化 |
