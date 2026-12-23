@@ -158,8 +158,11 @@ jobs:
           persist-credentials: false
       - name: Allow container users to write to the workspace
         # コンテナ内のユーザー（UID 1000）とランナーのユーザー（UID 1001）が異なるため、
-        # 使い捨てのランナー上でのみ書き込み権限を付与する
-        run: chmod -R a+rwX backend frontend tests/e2e
+        # 使い捨てのランナー上でのみ書き込み権限を付与する。
+        # backend/.env は setup.sh 内で APP_KEY を書き込むため、権限付与の前に作成しておく
+        run: |
+          cp backend/.env.example backend/.env
+          chmod -R a+rwX backend frontend tests/e2e
       - name: Setup (README と同じ手順)
         run: ./scripts/setup.sh
       - name: Playwright
