@@ -118,6 +118,7 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）で、Pu
 | [docs/adr/0001-technology-stack.md](docs/adr/0001-technology-stack.md) | 技術選定理由 |
 | [docs/adr/0002-github-actions.md](docs/adr/0002-github-actions.md) | CI/CD を GitHub Actions に変更した理由 |
 | [docs/adr/0003-article-pages.md](docs/adr/0003-article-pages.md) | 記事の一覧・詳細表示の設計 |
+| [docs/adr/0004-api-switching-without-load-balancer.md](docs/adr/0004-api-switching-without-load-balancer.md) | ロードバランサを使わない API の切り替え方法 |
 
 ## トラブルシューティング
 

@@ -86,7 +86,7 @@ create-next-app が生成した `next/font/google`（Geist）は、ビルド時�
 
 | 区分 | 技術 |
 |---|---|
-| インフラ | Google Cloud（Cloud Run、Cloud SQL、Cloud Storage、Artifact Registry、Identity Platform、Secret Manager、Cloud Logging、Cloud Monitoring、Cloud Load Balancing、Cloud Armor）、Terraform、Workload Identity Federation（GitHub Actions の OIDC） |
+| インフラ | Google Cloud（Cloud Run、Cloud SQL、Cloud Storage、Artifact Registry、Identity Platform、Secret Manager、Cloud Logging、Cloud Monitoring）、Terraform、Workload Identity Federation（GitHub Actions の OIDC）。Cloud Load Balancing と Cloud Armor は当面見送り（[ADR 0004](0004-api-switching-without-load-balancer.md)） |
 | AI・データ分析 | Vertex AI、Gemini、BigQuery、Python、RAG |
 
 TODO: Terraform と google プロバイダのバージョンは、インフラ構築フェーズで選定する。

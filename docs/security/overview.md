@@ -47,7 +47,7 @@
 | CSRF | Bearer トークン方式なら影響は限定的。Cookie 方式を採用する場合は SameSite と CSRF トークンで対策 | TODO: 認証方式に依存 |
 | SQL インジェクション | Eloquent / クエリビルダのバインドを使う。生 SQL に入力値を連結しない | 方針確定 |
 | 不正なファイルアップロード | 形式・サイズの検証、Cloud Storage への直接保存、公開 URL の制御 | TODO |
-| 総当たり・DoS | Cloud Armor のレート制限、Laravel の Rate Limiting | TODO |
+| 総当たり・DoS | Laravel の Rate Limiting。Cloud Armor は当面使わない（[ADR 0004](../adr/0004-api-switching-without-load-balancer.md)） | TODO: 本番公開前に実装 |
 | 依存パッケージの脆弱性 | `composer audit`・`npm audit`、Dependabot による更新 | Dependabot の更新 PR は設定済み（`.github/dependabot.yml`）。TODO: リポジトリ設定で Dependabot alerts / security updates を有効化、CI での `npm audit` |
 | コンテナの脆弱性 | Artifact Registry の脆弱性スキャン、ベースイメージの定期更新 | TODO |
 | 秘密情報の漏洩 | Secret Manager、GitHub の Environments シークレット、Secret scanning と Push protection | TODO: リポジトリ設定で有効化 |
@@ -55,7 +55,7 @@
 
 ## 5. HTTP セキュリティヘッダー（今後）
 
-- TODO: `Content-Security-Policy`、`Strict-Transport-Security`、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy` の値を確定し、Next.js / Laravel / ロードバランサのどこで付与するかを決める
+- TODO: `Content-Security-Policy`、`Strict-Transport-Security`、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy` の値を確定し、Next.js / Laravel のどちらで付与するかを決める
 
 ## 6. CI/CD のセキュリティ（今後）
 
