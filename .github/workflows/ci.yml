@@ -3,7 +3,6 @@
 #
 # - Action は GitHub 公式のもののみ使用し、サプライチェーン対策としてコミット SHA で固定する
 # - PHP はホストにインストールせず、backend/Dockerfile のイメージで実行する（ローカル開発と同一環境）
-# TODO: 本ワークフローは GitHub 上では未実行。初回の push 後に動作を確認する。
 
 name: CI
 

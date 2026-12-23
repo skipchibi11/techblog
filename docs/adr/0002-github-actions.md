@@ -37,7 +37,7 @@
 ## 結果
 
 - `.gitlab-ci.yml` を削除し、`.github/workflows/ci.yml` を追加した
-- ワークフローは actionlint（shellcheck を含む）で構文を検証済み。**GitHub 上ではまだ実行していない**
+- ワークフローは actionlint（shellcheck を含む）で構文を検証し、GitHub 上で全ジョブの成功を確認済み（2026-12-23、PR #1）
 - E2E ジョブでは、コンテナ内のユーザー（UID 1000）とランナーのユーザー（UID 1001）が異なるため、使い捨てのランナー上でのみワークスペースに書き込み権限を付与している
-- TODO: Dependabot（npm / Composer / GitHub Actions / Docker）の設定
+- Dependabot（[.github/dependabot.yml](../../.github/dependabot.yml)）で、npm / Composer / GitHub Actions / `compose.yaml` のイメージの更新 PR を週 1 回作成する。Dockerfile のベースイメージは、タグが系列指定（`node:24`、`php:8.4` 等）のため対象外とし、系列の変更は [ADR 0001](0001-technology-stack.md) で判断する
 - TODO: ブランチ保護ルール、Secret scanning / Push protection、CodeQL の有効化（リポジトリ作成時）
