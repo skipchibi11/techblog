@@ -72,6 +72,7 @@ flowchart TB
 | Server Components | `API_INTERNAL_BASE_URL` | `http://backend:8000` | 実行時に読み込む。ブラウザには公開されない |
 | Client Components | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | **ビルド時に埋め込まれる**。CORS の対象 |
 
+- 存在しない記事などの 404 画面は、HTTP ステータス 200 と `noindex` で返る（Cache Components の仕様。[ADR 0003](../adr/0003-article-pages.md)）
 - TODO: 本番での経路を確定する。候補は次の 2 つ
   1. ロードバランサで `/api/*` を backend に振り分け、同一オリジンにする（CORS 不要）
   2. API を別ドメイン（例: `api.example.com`）にし、CORS で許可する

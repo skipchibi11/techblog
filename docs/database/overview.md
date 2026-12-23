@@ -24,7 +24,7 @@
 | 日時 | `*_at`（TIMESTAMP / DATETIME） | `created_at` |
 | 真偽値 | `is_*` / `has_*` | `is_published` |
 
-- TODO: 公開 URL に ID を出すか、slug / ULID を使うか
+- 公開 URL には ID を出さず、slug を使う（[ADR 0003](../adr/0003-article-pages.md)）
 
 ## 3. Migration の運用
 
@@ -36,10 +36,9 @@
 
 ## 4. 現在のテーブル
 
-Laravel 標準の Migration のみ適用している。
-
 | テーブル | 用途 | 備考 |
 |---|---|---|
+| `posts` | 記事 | `slug` は一意。`status` は `draft` / `published`。`body` は Markdown。執筆者（`user_id`）とカテゴリは、認証・カテゴリの実装時に追加する |
 | `users`、`password_reset_tokens`、`sessions` | Laravel 標準 | TODO: 認証方式の確定後に要否を判断（Identity Platform 採用時は `users` の構成を見直す） |
 | `cache`、`cache_locks` | キャッシュ（database ドライバ） | 現在は `CACHE_STORE=file` のため未使用 |
 | `jobs`、`job_batches`、`failed_jobs` | キュー（database ドライバ） | 現在は `QUEUE_CONNECTION=sync` のため未使用 |
@@ -66,7 +65,7 @@ erDiagram
     string slug UK
     string title
     text body
-    string status "draft / published（TODO）"
+    string status "draft / published"
     timestamp published_at
   }
   categories {
@@ -86,7 +85,7 @@ erDiagram
   }
 ```
 
-> 上記は検討用の案であり、確定していない（TODO: 記事管理フェーズで確定）。
+> `posts` の `slug`・`title`・`body`・`status`・`published_at` は実装済み。それ以外は検討用の案であり、確定していない（TODO: 記事管理フェーズで確定）。
 
 ## 6. テスト
 

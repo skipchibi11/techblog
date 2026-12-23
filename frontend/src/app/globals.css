@@ -5,3 +5,56 @@
     system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
     sans-serif;
 }
+
+/* 記事本文（Markdown から生成した要素） */
+@layer components {
+  .article-body {
+    @apply space-y-4 leading-8 wrap-anywhere;
+
+    & h2 {
+      @apply mt-10 border-b border-zinc-200 pb-2 text-2xl font-bold;
+    }
+    & h3 {
+      @apply mt-8 text-xl font-bold;
+    }
+    & h4,
+    & h5,
+    & h6 {
+      @apply mt-6 font-bold;
+    }
+    & a {
+      @apply text-blue-700 underline hover:text-blue-900;
+    }
+    & ul {
+      @apply list-disc pl-6;
+    }
+    & ol {
+      @apply list-decimal pl-6;
+    }
+    & blockquote {
+      @apply border-l-4 border-zinc-300 pl-4 text-zinc-600;
+    }
+    & code {
+      @apply rounded bg-zinc-200 px-1.5 py-0.5 font-mono text-sm;
+    }
+    & pre {
+      @apply overflow-x-auto rounded-md bg-zinc-900 p-4 leading-6 text-zinc-100;
+    }
+    & pre code {
+      @apply bg-transparent p-0;
+    }
+    & table {
+      @apply block overflow-x-auto border-collapse;
+    }
+    & th,
+    & td {
+      @apply border border-zinc-300 px-3 py-1.5 text-left;
+    }
+    & th {
+      @apply bg-zinc-100;
+    }
+    & img {
+      @apply h-auto max-w-full;
+    }
+  }
+}

@@ -18,6 +18,8 @@
 | ポートの公開範囲 | ホストの 127.0.0.1 にのみ公開し、LAN に公開しない | `compose.yaml` |
 | コンテナの実行ユーザー | frontend は `node`、backend は `app`（UID 1000）で実行し、root を避ける | `*/Dockerfile` |
 | フロントエンドのエラー表示 | ネットワークエラーの詳細を画面に表示しない | `frontend/src/lib/api.ts` |
+| 記事本文の XSS 対策 | 生の HTML を描画せず、`javascript:` などの URL を除去する | `frontend/src/components/ArticleBody.tsx` |
+| 下書きの非公開 | 公開済みの記事のみ返す。下書きは存在しない記事と同じ 404 を返す | `backend/app/Http/Controllers/Api/PostController.php` |
 | 依存パッケージの監査 | CI で `composer audit` を実行する | `.github/workflows/ci.yml` |
 | CI の権限 | ワークフローの `GITHUB_TOKEN` を `contents: read` に限定し、checkout 時に認証情報を残さない（`persist-credentials: false`）。Action はコミット SHA で固定する | `.github/workflows/ci.yml` |
 | npm のインストールスクリプト | npm 11 の既定動作で、未承認パッケージの install スクリプトを実行しない | — |
@@ -41,7 +43,7 @@
 |---|---|---|
 | 認証の突破 | Identity Platform、管理者の MFA | TODO |
 | 権限昇格 | backend の Policy で認可。frontend の表示制御に依存しない | TODO |
-| XSS | React のエスケープを基本とし、`dangerouslySetInnerHTML` は原則禁止。Markdown をレンダリングする場合はサニタイズする。CSP を設定する | TODO: CSP の内容 |
+| XSS | React のエスケープを基本とし、`dangerouslySetInnerHTML` は原則禁止。Markdown は react-markdown で描画し、生の HTML を解釈しない（`rehype-raw` を使わない）。CSP を設定する | TODO: CSP の内容 |
 | CSRF | Bearer トークン方式なら影響は限定的。Cookie 方式を採用する場合は SameSite と CSRF トークンで対策 | TODO: 認証方式に依存 |
 | SQL インジェクション | Eloquent / クエリビルダのバインドを使う。生 SQL に入力値を連結しない | 方針確定 |
 | 不正なファイルアップロード | 形式・サイズの検証、Cloud Storage への直接保存、公開 URL の制御 | TODO |

@@ -6,9 +6,9 @@
  * - ブラウザ: NEXT_PUBLIC_API_BASE_URL（例: http://localhost:8000）※ビルド時に埋め込まれる
  */
 
-export type ApiSuccess<T> = { ok: true; status: number; data: T };
+export type ApiSuccess<T, M = undefined> = { ok: true; status: number; data: T; meta: M };
 export type ApiFailure = { ok: false; status: number | null; code: string; message: string };
-export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
+export type ApiResult<T, M = undefined> = ApiSuccess<T, M> | ApiFailure;
 
 type ErrorBody = { error?: { code?: unknown; message?: unknown } };
 
@@ -27,7 +27,11 @@ export function getApiBaseUrl(): string {
   return url.replace(/\/+$/, "");
 }
 
-export async function apiGet<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+/** M は一覧取得時の meta（ページネーション情報）の型。meta を返さない API では省略する */
+export async function apiGet<T, M = undefined>(
+  path: string,
+  init?: RequestInit,
+): Promise<ApiResult<T, M>> {
   let response: Response;
   try {
     response = await fetch(`${getApiBaseUrl()}${path}`, {
@@ -48,7 +52,8 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<ApiRe
   const body: unknown = await response.json().catch(() => null);
 
   if (response.ok && body !== null && typeof body === "object" && "data" in body) {
-    return { ok: true, status: response.status, data: (body as { data: T }).data };
+    const { data, meta } = body as { data: T; meta: M };
+    return { ok: true, status: response.status, data, meta };
   }
 
   const error = (body as ErrorBody | null)?.error;

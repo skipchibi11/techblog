@@ -8,10 +8,10 @@
 | ベースパス | `/api` |
 | 文字コード | UTF-8 |
 | 日時 | ISO 8601（UTC、例: `2026-12-22T12:00:00Z`） |
-| 命名 | URL はケバブケースの複数形（`/api/posts`）、JSON のキーはスネークケース（`published_at`） |
+| 命名 | URL はケバブケースの複数形（`/api/v1/posts`）、JSON のキーはスネークケース（`published_at`） |
 | 仕様の管理 | OpenAPI 3.1（TODO: 下記参照） |
 
-- TODO: バージョニング方式（`/api/v1` のようなパス方式か、当面バージョンなしで運用するか）
+- バージョニング: パス方式（`/api/v1`）。監視・確認用の `/api/health` と `/api/db-check` は対象外（[ADR 0003](../adr/0003-article-pages.md)）
 
 ## 2. レスポンス形式
 
@@ -24,12 +24,12 @@
 ```
 
 - レスポンスは常に `data` キーで包む。将来 `meta`（ページネーション等）を追加できるようにするため
-- 一覧取得時の例（TODO: ページネーション方式を記事一覧の実装時に確定）
+- 一覧取得時の例（ページ番号方式。`?page=2` で指定する）
 
 ```json
 {
   "data": [ { "id": 1 } ],
-  "meta": { "current_page": 1, "per_page": 20, "total": 100 }
+  "meta": { "current_page": 1, "last_page": 5, "per_page": 20, "total": 100 }
 }
 ```
 
@@ -75,6 +75,8 @@
 |---|---|---|---|
 | GET | `/api/health` | アプリケーションの死活確認。DB には接続しない | 全環境 |
 | GET | `/api/db-check` | DB 接続確認 | **local のみ**（それ以外は 404） |
+| GET | `/api/v1/posts` | 公開記事の一覧（新しい順） | 全環境 |
+| GET | `/api/v1/posts/{slug}` | 公開記事の詳細 | 全環境 |
 | GET | `/up` | Laravel 標準のヘルスチェック | 全環境 |
 
 ### GET /api/health
@@ -102,6 +104,44 @@ HTTP/1.1 503 Service Unavailable
 - `EnsureLocalEnvironment` ミドルウェアにより、`APP_ENV` が `local` 以外では 404 を返す
 - 接続情報や例外の内容はレスポンスに含めない（ログには出力する）
 
+### GET /api/v1/posts
+
+| クエリ | 説明 |
+|---|---|
+| `page` | ページ番号（1〜100000、既定値 1）。不正な値は 422 を返す |
+
+```http
+HTTP/1.1 200 OK
+
+{
+  "data": [
+    { "slug": "my-first-post", "title": "はじめての記事", "published_at": "2026-12-20T00:00:00Z" }
+  ],
+  "meta": { "current_page": 1, "last_page": 1, "per_page": 20, "total": 1 }
+}
+```
+
+- 本文は含まない。1 ページの件数は 20 件で固定
+- 最終ページより後ろを指定した場合は、空の `data` を返す
+
+### GET /api/v1/posts/{slug}
+
+```http
+HTTP/1.1 200 OK
+
+{
+  "data": {
+    "slug": "my-first-post",
+    "title": "はじめての記事",
+    "published_at": "2026-12-20T00:00:00Z",
+    "body": "## 見出し\n\n本文"
+  }
+}
+```
+
+- `body` は Markdown の原文。表示する側で安全に変換する
+- 下書きと存在しない記事は、どちらも同じ 404（`not_found`）を返す
+
 ## 5. CORS
 
 `backend/config/cors.php`
@@ -120,7 +160,7 @@ HTTP/1.1 503 Service Unavailable
   1. `docs/api/openapi.yaml` を手書きし、正（スキーマファースト）とする
   2. Laravel のコードから生成する（追加ライブラリが必要）
 - TODO: OpenAPI 定義からフロントエンドの型を生成するか（例: openapi-typescript）
-- エンドポイントが 2 つしかない現時点では、本ドキュメントを仕様とする
+- エンドポイントが少ない現時点では、本ドキュメントを仕様とする
 
 ## 7. 認証・認可（今後）
 

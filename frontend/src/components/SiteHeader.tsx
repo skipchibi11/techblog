@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const navItems = [
   { href: "/", label: "ホーム" },
+  { href: "/articles", label: "記事" },
   { href: "/api-check", label: "API接続確認" },
 ] as const;
 

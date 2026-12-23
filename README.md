@@ -2,7 +2,7 @@
 
 Google Cloud 上で稼働させることを目標としたブログシステムです。モダンな Web アプリケーション設計、Docker、Terraform、CI/CD、セキュリティ、自動テストを実践的に学ぶことも目的としています。
 
-> 現在のフェーズ: **プロジェクト基盤の構築**。記事管理・ログイン・AI 機能・GCP へのデプロイは未実装です。
+> 現在のフェーズ: **記事機能の実装**。記事の一覧・詳細表示まで実装済みです。記事の作成・編集・ログイン・AI 機能・GCP へのデプロイは未実装です。
 
 ## 構成
 
@@ -47,12 +47,14 @@ cd techblog
 2. コンテナイメージをビルドし、Composer の依存をインストール
 3. ローカル用の `APP_KEY` を生成（`backend/.env` にのみ書き込み）
 4. コンテナを起動し、マイグレーションを実行
+5. サンプル記事を投入（既存の記事は変更しない）
 
 完了後、以下にアクセスできます。
 
 | URL | 内容 |
 |---|---|
 | http://localhost:3000 | トップページ |
+| http://localhost:3000/articles | 記事一覧 |
 | http://localhost:3000/api-check | API 接続確認（サーバーサイド・ブラウザの両方から確認） |
 | http://localhost:8000/api/health | ヘルスチェック API |
 | http://localhost:8000/api/db-check | DB 接続確認 API（ローカル環境のみ） |
@@ -115,6 +117,7 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）で、Pu
 | [docs/security/overview.md](docs/security/overview.md) | セキュリティ設計方針 |
 | [docs/adr/0001-technology-stack.md](docs/adr/0001-technology-stack.md) | 技術選定理由 |
 | [docs/adr/0002-github-actions.md](docs/adr/0002-github-actions.md) | CI/CD を GitHub Actions に変更した理由 |
+| [docs/adr/0003-article-pages.md](docs/adr/0003-article-pages.md) | 記事の一覧・詳細表示の設計 |
 
 ## トラブルシューティング
 

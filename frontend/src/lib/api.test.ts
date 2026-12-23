@@ -36,6 +36,15 @@ describe("apiGet", () => {
     );
   });
 
+  it("一覧取得時は meta も返す", async () => {
+    const meta = { current_page: 1 };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data: [], meta })));
+
+    const result = await apiGet<unknown[], { current_page: number }>("/api/v1/posts");
+
+    expect(result).toEqual({ ok: true, status: 200, data: [], meta });
+  });
+
   it("エラーレスポンスの code と message を返す", async () => {
     vi.stubGlobal(
       "fetch",
