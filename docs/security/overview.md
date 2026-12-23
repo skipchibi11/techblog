@@ -46,7 +46,7 @@
 | SQL インジェクション | Eloquent / クエリビルダのバインドを使う。生 SQL に入力値を連結しない | 方針確定 |
 | 不正なファイルアップロード | 形式・サイズの検証、Cloud Storage への直接保存、公開 URL の制御 | TODO |
 | 総当たり・DoS | Cloud Armor のレート制限、Laravel の Rate Limiting | TODO |
-| 依存パッケージの脆弱性 | `composer audit`・`npm audit`、Dependabot による更新 | TODO: Dependabot の設定（npm / Composer / GitHub Actions / Docker） |
+| 依存パッケージの脆弱性 | `composer audit`・`npm audit`、Dependabot による更新 | Dependabot の更新 PR は設定済み（`.github/dependabot.yml`）。TODO: リポジトリ設定で Dependabot alerts / security updates を有効化、CI での `npm audit` |
 | コンテナの脆弱性 | Artifact Registry の脆弱性スキャン、ベースイメージの定期更新 | TODO |
 | 秘密情報の漏洩 | Secret Manager、GitHub の Environments シークレット、Secret scanning と Push protection | TODO: リポジトリ設定で有効化 |
 | ログからの情報漏洩 | パスワード・トークンをログに出力しない。Laravel の `SensitiveParameter` を活用する | 方針確定 |
