@@ -1,9 +1,21 @@
+.git*
+.env
+.env.*
+Dockerfile
+.dockerignore
+*.md
+.phpunit.cache
+.phpunit.result.cache
+phpunit.xml
+tests
 vendor
+# ローカルで生成されたキャッシュ（開発用パッケージの情報を含む）を本番に持ち込まない
+bootstrap/cache/*.php
+database/*.sqlite
+storage/app/private/*
+storage/app/public/*
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
+storage/framework/testing/*
 storage/framework/views/*
-.env
-.env.*
-!.env.example
-.phpunit.cache

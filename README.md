@@ -59,6 +59,13 @@ cd techblog
 | http://localhost:8000/api/health | ヘルスチェック API |
 | http://localhost:8000/api/db-check | DB 接続確認 API（ローカル環境のみ） |
 
+本番用イメージの動作を確認する場合は、開発環境を起動した状態で次を実行します（http://localhost:3001/articles）。DB は開発環境と共用します。
+
+```bash
+docker compose --profile production up -d --build --wait prod-frontend   # 起動
+docker compose --profile production rm -sf prod-frontend prod-backend     # 停止・削除
+```
+
 ポートを変更する場合はルートの `.env` の `FRONTEND_PORT` / `BACKEND_PORT` / `STORYBOOK_PORT` / `MYSQL_PORT` を編集してください。
 
 ## 日常の操作
@@ -119,6 +126,7 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）で、Pu
 | [docs/adr/0002-github-actions.md](docs/adr/0002-github-actions.md) | CI/CD を GitHub Actions に変更した理由 |
 | [docs/adr/0003-article-pages.md](docs/adr/0003-article-pages.md) | 記事の一覧・詳細表示の設計 |
 | [docs/adr/0004-api-switching-without-load-balancer.md](docs/adr/0004-api-switching-without-load-balancer.md) | ロードバランサを使わない API の切り替え方法 |
+| [docs/adr/0005-production-images.md](docs/adr/0005-production-images.md) | 本番用コンテナイメージの構成 |
 
 ## トラブルシューティング
 

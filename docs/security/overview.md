@@ -16,6 +16,7 @@
 | DB 接続確認 API の制限 | local 環境のみ有効。接続情報・例外を返さない | `backend/app/Http/Middleware/EnsureLocalEnvironment.php` |
 | CORS の明示的な許可 | 許可オリジンを環境変数で列挙し、ワイルドカードを使わない | `backend/config/cors.php` |
 | ポートの公開範囲 | ホストの 127.0.0.1 にのみ公開し、LAN に公開しない | `compose.yaml` |
+| 本番用イメージ | 開発用の依存と秘密情報を含めない。backend のコードは読み取り専用とし、`storage` のみ書き込みを許可する | `*/Dockerfile`、`*/.dockerignore` |
 | コンテナの実行ユーザー | frontend は `node`、backend は `app`（UID 1000）で実行し、root を避ける | `*/Dockerfile` |
 | フロントエンドのエラー表示 | ネットワークエラーの詳細を画面に表示しない | `frontend/src/lib/api.ts` |
 | 記事本文の XSS 対策 | 生の HTML を描画せず、`javascript:` などの URL を除去する | `frontend/src/components/ArticleBody.tsx` |
@@ -70,5 +71,5 @@
 ## 7. 既知の注意点
 
 - ローカル開発環境の `APP_DEBUG=true` では、500 系エラーのレスポンスに例外クラスとメッセージが含まれる（local 限定）
-- 現在の backend コンテナは開発用（PHP 組み込みサーバー）であり、本番には使用しない
+- Dockerfile の `dev` ステージは開発用であり、本番には使用しない。本番では `production` ステージを使う（[ADR 0005](../adr/0005-production-images.md)）
 - `.claude/settings.json` の制限はコマンドの前方一致であり、完全な防御ではない（[CLAUDE.md](../../CLAUDE.md) 参照）
