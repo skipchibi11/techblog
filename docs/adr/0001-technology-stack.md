@@ -66,7 +66,7 @@
 
 ### ローカルの backend サーバー
 
-`php artisan serve` は、子プロセスに渡す環境変数を許可リスト（`APP_ENV`、`PATH` 等）で絞る。そのため、compose.yaml で渡す `DB_PASSWORD` などが Laravel に届かない。PHP 組み込みサーバーを Laravel のルータースクリプト（`vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`）付きで直接起動する方式にした。本番用のサーバー構成（php-fpm + nginx、FrankenPHP 等）は次フェーズで決める。
+`php artisan serve` は、子プロセスに渡す環境変数を許可リスト（`APP_ENV`、`PATH` 等）で絞る。そのため、compose.yaml で渡す `DB_PASSWORD` などが Laravel に届かない。PHP 組み込みサーバーを Laravel のルータースクリプト（`vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`）付きで直接起動する方式にした。本番用のサーバー構成は [ADR 0005](0005-production-images.md) を参照。
 
 ### フォント
 

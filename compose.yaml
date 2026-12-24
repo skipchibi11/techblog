@@ -33,6 +33,7 @@ services:
   backend:
     build:
       context: ./backend
+      target: dev
     environment:
       # Laravel の設定は backend/.env から読み込まれる。
       # DB 接続情報はルートの .env から渡す（コンテナの環境変数は backend/.env より優先される）
@@ -97,6 +98,49 @@ services:
     depends_on:
       frontend:
         condition: service_healthy
+
+  # 本番用イメージのローカルでの動作確認（docker compose --profile production up -d --build --wait prod-frontend）
+  # DB は開発環境と共用する。本番環境では使わない
+  prod-frontend:
+    profiles: ["production"]
+    build:
+      context: ./frontend
+      target: production
+    environment:
+      API_INTERNAL_BASE_URL: http://prod-backend:8080
+    ports:
+      - "127.0.0.1:${PROD_FRONTEND_PORT:-3001}:8080"
+    depends_on:
+      prod-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  prod-backend:
+    profiles: ["production"]
+    build:
+      context: ./backend
+      target: production
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required}
+      DB_USERNAME: ${MYSQL_USER:?MYSQL_USER is required}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+    ports:
+      - "127.0.0.1:${PROD_BACKEND_PORT:-8001}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(str_contains((string) @file_get_contents('http://127.0.0.1:8080/api/health'), '\"status\":\"ok\"') ? 0 : 1);"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
 
 volumes:
   mysql-data:
