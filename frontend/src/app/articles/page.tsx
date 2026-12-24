@@ -3,9 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { ApiSourceSwitcher } from "@/components/ApiSourceSwitcher";
 import { Pagination } from "@/components/Pagination";
 import { PublishedDate } from "@/components/PublishedDate";
-import { getPosts, parsePage } from "@/lib/posts";
+import { parsePage } from "@/lib/posts";
+import { getPosts } from "@/lib/posts-api";
+
+import { switchApiSource } from "./actions";
 
 export const metadata: Metadata = { title: "記事一覧" };
 
@@ -24,17 +28,31 @@ async function ArticleList({ searchParams }: Pick<PageProps<"/articles">, "searc
   const page = parsePage((await searchParams).page);
   if (page === null) notFound();
 
-  const result = await getPosts(page);
+  const { result, timing } = await getPosts(page);
+  const switcher = <ApiSourceSwitcher timing={timing} action={switchApiSource} />;
   if (!result.ok) {
-    return <p role="alert">記事を読み込めませんでした。時間をおいて再度お試しください。</p>;
+    return (
+      <>
+        {switcher}
+        <p role="alert">記事を読み込めませんでした。時間をおいて再度お試しください。</p>
+      </>
+    );
   }
 
   const { data: posts, meta } = result;
   if (page > meta.last_page) notFound();
-  if (posts.length === 0) return <p>公開されている記事はまだありません。</p>;
+  if (posts.length === 0) {
+    return (
+      <>
+        {switcher}
+        <p>公開されている記事はまだありません。</p>
+      </>
+    );
+  }
 
   return (
     <>
+      {switcher}
       <ul className="divide-y divide-zinc-200">
         {posts.map((post) => (
           <li key={post.slug} className="py-4">

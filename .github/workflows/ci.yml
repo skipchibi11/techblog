@@ -2,7 +2,7 @@
 # GCP へのデプロイ処理は含まない（次フェーズで Workload Identity Federation を用いて追加予定）
 #
 # - Action は GitHub 公式のもののみ使用し、サプライチェーン対策としてコミット SHA で固定する
-# - PHP はホストにインストールせず、backend/Dockerfile のイメージで実行する（ローカル開発と同一環境）
+# - PHP と Go はホストにインストールせず、backend/ と backend-go/ の Dockerfile のイメージで実行する（ローカル開発と同一環境）
 
 name: CI
 
@@ -65,6 +65,29 @@ jobs:
               composer audit &&
               ./vendor/bin/pint --test'
 
+  backend-go-lint:
+    name: "Lint: backend-go"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build backend-go image
+        run: docker build -t techblog-backend-go:ci ./backend-go
+      - name: gofmt / go vet / go mod
+        # gofmt -l は問題があっても成功扱いになるため、出力があれば失敗させる
+        run: |
+          docker run --rm -v "$PWD/backend-go:/app:ro" techblog-backend-go:ci sh -ec '
+            unformatted=$(gofmt -l .)
+            if [ -n "$unformatted" ]; then
+              echo "gofmt が必要なファイル: $unformatted"
+              exit 1
+            fi
+            go vet ./...
+            go mod tidy -diff
+            go mod verify'
+
   # ---------- Unit Test ----------
 
   frontend-test:
@@ -106,6 +129,20 @@ jobs:
               composer install --no-interaction --no-progress --prefer-dist &&
               php artisan test'
 
+  backend-go-test:
+    name: "Unit Test: backend-go"
+    needs: [backend-go-lint]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build backend-go image
+        run: docker build -t techblog-backend-go:ci ./backend-go
+      - name: go test
+        run: docker run --rm -v "$PWD/backend-go:/app:ro" techblog-backend-go:ci go test ./...
+
   # ---------- Build ----------
 
   frontend-build:
@@ -134,7 +171,7 @@ jobs:
 
   images-build:
     name: "Build: container images"
-    needs: [frontend-test, backend-test]
+    needs: [frontend-test, backend-test, backend-go-test]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -143,6 +180,7 @@ jobs:
           persist-credentials: false
       - run: docker build --target dev -t techblog-frontend:ci ./frontend
       - run: docker build --target dev -t techblog-backend:ci ./backend
+      - run: docker build -t techblog-backend-go:ci ./backend-go
 
   # ---------- E2E Test ----------
 

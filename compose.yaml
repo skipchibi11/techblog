@@ -9,6 +9,8 @@ services:
     environment:
       # サーバーサイドからはコンテナ間ネットワーク経由で API を呼ぶ
       API_INTERNAL_BASE_URL: http://backend:8000
+      # 設定すると、記事の画面に PHP / Go の切り替えボタンが表示される（docs/adr/0007-go-api-switching.md）
+      API_GO_INTERNAL_BASE_URL: http://backend-go:8000
       # ブラウザからはホストに公開したポート経由で API を呼ぶ
       NEXT_PUBLIC_API_BASE_URL: http://localhost:${BACKEND_PORT:-8000}
     ports:
@@ -58,6 +60,32 @@ services:
       retries: 10
       start_period: 10s
 
+  # 記事の参照用 API の Go 実装（ローカル開発・CI 専用。docs/adr/0007-go-api-switching.md）
+  # コードを変更したら docker compose restart backend-go で反映する
+  backend-go:
+    build:
+      context: ./backend-go
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required}
+      DB_USERNAME: ${MYSQL_USER:?MYSQL_USER is required}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+    ports:
+      - "127.0.0.1:${BACKEND_GO_PORT:-8002}:8000"
+    volumes:
+      - ./backend-go:/app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      # 起動時のコンパイルを待つ
+      start_period: 60s
+
   mysql:
     image: mysql:8.4
     environment:
@@ -90,6 +118,9 @@ services:
       E2E_BASE_URL: http://localhost:${FRONTEND_PORT:-3000}
       # ブラウザから見た localhost のポートを各コンテナへ転送する（tests/e2e/global-setup.ts）
       E2E_PORT_FORWARDS: "${FRONTEND_PORT:-3000}=frontend:3000,${BACKEND_PORT:-8000}=backend:8000"
+      # API の一致の確認（specs/api-contract.spec.ts）はコンテナ間ネットワークで直接呼び出す
+      E2E_PHP_API_URL: http://backend:8000
+      E2E_GO_API_URL: http://backend-go:8000
     volumes:
       - ./tests/e2e:/e2e
       - /e2e/node_modules
@@ -97,6 +128,8 @@ services:
     command: ["sh", "-c", "npm ci && npx playwright test"]
     depends_on:
       frontend:
+        condition: service_healthy
+      backend-go:
         condition: service_healthy
 
   # 本番用イメージのローカルでの動作確認（docker compose --profile production up -d --build --wait prod-frontend）

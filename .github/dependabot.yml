@@ -1,8 +1,8 @@
 # 依存パッケージの更新 PR を週 1 回作成する。
 # ignore は ADR 0001 で固定したバージョンに合わせている。固定を見直すときは両方を更新する。
 #
-# Dockerfile（docker）は対象外: タグが node:24 / php:8.4 のような系列指定で、パッチ更新は
-# イメージの再ビルドで取り込まれ、系列の変更は ADR 0001 で判断するため。
+# Dockerfile（docker）は対象外: タグが node:24 / php:8.4 / golang:1.27 のような系列指定で、パッチ更新は
+# イメージの再ビルドで取り込まれ、系列の変更は ADR 0001（Go は ADR 0007）で判断するため。
 
 version: 2
 
@@ -59,6 +59,18 @@ updates:
       # Laravel 側の PHPUnit 13 対応を待つ
       - dependency-name: "phpunit/phpunit"
         versions: [">=13.0.0"]
+
+  - package-ecosystem: gomod
+    directory: /backend-go
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: github-actions
     directory: /

@@ -1,9 +1,11 @@
 /**
- * Laravel API クライアント。
+ * API クライアント（Laravel / Go 共通）。
  *
  * API の接続先は環境変数で管理する。
  * - サーバーサイド（Server Components）: API_INTERNAL_BASE_URL（例: http://backend:8000）
  * - ブラウザ: NEXT_PUBLIC_API_BASE_URL（例: http://localhost:8000）※ビルド時に埋め込まれる
+ *
+ * 記事の API の PHP / Go の切り替えは posts-api.ts で行う。
  */
 
 export type ApiSuccess<T, M = undefined> = { ok: true; status: number; data: T; meta: M };
@@ -30,14 +32,15 @@ export function getApiBaseUrl(): string {
 /** M は一覧取得時の meta（ページネーション情報）の型。meta を返さない API では省略する */
 export async function apiGet<T, M = undefined>(
   path: string,
-  init?: RequestInit,
+  /** baseUrl を指定すると、環境変数の接続先の代わりに使う */
+  { baseUrl, ...init }: RequestInit & { baseUrl?: string } = {},
 ): Promise<ApiResult<T, M>> {
   let response: Response;
   try {
-    response = await fetch(`${getApiBaseUrl()}${path}`, {
+    response = await fetch(`${baseUrl ?? getApiBaseUrl()}${path}`, {
       ...init,
       method: "GET",
-      headers: { Accept: "application/json", ...init?.headers },
+      headers: { Accept: "application/json", ...init.headers },
     });
   } catch {
     // ネットワークエラーの詳細は画面に出さない

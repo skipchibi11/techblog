@@ -57,6 +57,7 @@ cd techblog
 | http://localhost:3000/articles | 記事一覧 |
 | http://localhost:3000/api-check | API 接続確認（サーバーサイド・ブラウザの両方から確認） |
 | http://localhost:8000/api/health | ヘルスチェック API |
+| http://localhost:8002/api/health | Go 版 API のヘルスチェック（ローカル開発・CI 専用） |
 | http://localhost:8000/api/db-check | DB 接続確認 API（ローカル環境のみ） |
 
 本番用イメージの動作を確認する場合は、開発環境を起動した状態で次を実行します（http://localhost:3001/articles）。DB は開発環境と共用します。
@@ -66,7 +67,7 @@ docker compose --profile production up -d --build --wait prod-frontend   # 起�
 docker compose --profile production rm -sf prod-frontend prod-backend     # 停止・削除
 ```
 
-ポートを変更する場合はルートの `.env` の `FRONTEND_PORT` / `BACKEND_PORT` / `STORYBOOK_PORT` / `MYSQL_PORT` を編集してください。
+ポートを変更する場合はルートの `.env` の `FRONTEND_PORT` / `BACKEND_PORT` / `BACKEND_GO_PORT` / `STORYBOOK_PORT` / `MYSQL_PORT` を編集してください。
 
 ## 日常の操作
 
@@ -77,7 +78,7 @@ docker compose stop                # 停止
 docker compose down                # コンテナを削除（DB データは残る）
 ```
 
-ソースコードはバインドマウントしているため、変更は自動的に反映されます（Next.js は Fast Refresh、Laravel はリクエストごとに再読み込み）。
+ソースコードはバインドマウントしているため、変更は自動的に反映されます（Next.js は Fast Refresh、Laravel はリクエストごとに再読み込み）。Go（`backend-go/`）のみ、`docker compose restart backend-go` で反映します。
 
 `package.json` を変更した場合は、コンテナ内の `node_modules` を作り直すため次を実行します。
 
@@ -100,8 +101,16 @@ docker compose exec frontend npm test
 docker compose exec backend php artisan test
 docker compose exec backend ./vendor/bin/pint --test
 
+# Go 版 API
+docker compose exec backend-go go test ./...
+docker compose exec backend-go go vet ./...
+docker compose exec backend-go gofmt -l .
+
 # E2E（アプリケーションが起動している状態で実行）
 docker compose --profile e2e run --rm e2e
+
+# PHP と Go の API の一致の確認のみ
+docker compose --profile e2e run --rm e2e sh -c 'npm ci && npx playwright test specs/api-contract.spec.ts'
 
 # Storybook（http://localhost:6006）
 docker compose exec frontend npm run storybook -- --host 0.0.0.0
@@ -127,6 +136,8 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）で、Pu
 | [docs/adr/0003-article-pages.md](docs/adr/0003-article-pages.md) | 記事の一覧・詳細表示の設計 |
 | [docs/adr/0004-api-switching-without-load-balancer.md](docs/adr/0004-api-switching-without-load-balancer.md) | ロードバランサを使わない API の切り替え方法 |
 | [docs/adr/0005-production-images.md](docs/adr/0005-production-images.md) | 本番用コンテナイメージの構成 |
+| [docs/adr/0006-lightweight-ddd.md](docs/adr/0006-lightweight-ddd.md) | 記事管理への軽量 DDD の適用 |
+| [docs/adr/0007-go-api-switching.md](docs/adr/0007-go-api-switching.md) | 画面から PHP と Go の API を切り替える方法 |
 
 ## トラブルシューティング
 

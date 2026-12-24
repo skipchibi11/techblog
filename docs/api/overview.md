@@ -71,6 +71,8 @@
 
 ## 4. 実装済みのエンドポイント
 
+`/api/health` と `/api/v1/posts` 以下は、Go でも実装している（ローカル開発・CI 専用。[ADR 0007](../adr/0007-go-api-switching.md)）。これらの仕様を変えるときは、両方の実装と `tests/e2e/specs/api-contract.spec.ts` を更新する。
+
 | メソッド | パス | 説明 | 環境 |
 |---|---|---|---|
 | GET | `/api/health` | アプリケーションの死活確認。DB には接続しない | 全環境 |

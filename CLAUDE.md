@@ -5,7 +5,7 @@
 ## プロジェクト概要
 
 - Google Cloud 上で稼働するブログシステム（学習目的を兼ねる）
-- モノレポ構成: `frontend/`（Next.js）、`backend/`（Laravel REST API）、`infrastructure/`（Terraform）、`tests/e2e/`（Playwright）
+- モノレポ構成: `frontend/`（Next.js）、`backend/`（Laravel REST API）、`backend-go/`（参照用 API の Go 実装、ローカル開発・CI 専用）、`infrastructure/`（Terraform）、`tests/e2e/`（Playwright）
 - 設計方針は [docs/](docs/) を参照。技術選定は [docs/adr/0001-technology-stack.md](docs/adr/0001-technology-stack.md)
 
 ## ガードレール（必ず守ること）
@@ -50,6 +50,9 @@ docker compose exec frontend npm run typecheck     # 型チェック
 docker compose exec frontend npm test              # フロントエンド単体テスト
 docker compose exec backend php artisan test       # バックエンドテスト
 docker compose exec backend ./vendor/bin/pint      # PHP フォーマット
+docker compose exec backend-go go test ./...       # Go 版 API の単体テスト
+docker compose exec backend-go go vet ./...        # Go 版 API の静的解析
+docker compose restart backend-go                  # Go のコードの変更を反映
 docker compose --profile e2e run --rm e2e          # E2E テスト
 ```
 
@@ -57,6 +60,7 @@ docker compose --profile e2e run --rm e2e          # E2E テスト
 
 - [ ] Lint / 型チェック / テストが成功する
 - [ ] API の仕様を変更した場合、[docs/api/overview.md](docs/api/overview.md)（将来は OpenAPI 定義）を更新した
+- [ ] 参照用 API（`/api/v1/posts`）を変更した場合、`backend/` と `backend-go/` の両方と `tests/e2e/specs/api-contract.spec.ts` を更新した
 - [ ] 環境変数を追加した場合、`.env.example` とドキュメントを更新した
 - [ ] 機密情報をコミット対象に含めていない
 - [ ] 設計判断を伴う変更は ADR を追加した
