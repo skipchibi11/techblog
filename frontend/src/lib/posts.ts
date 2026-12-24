@@ -1,5 +1,3 @@
-import { apiGet } from "./api";
-
 export type PostSummary = {
   slug: string;
   title: string;
@@ -18,14 +16,6 @@ export type PaginationMeta = {
   per_page: number;
   total: number;
 };
-
-export function getPosts(page: number) {
-  return apiGet<PostSummary[], PaginationMeta>(`/api/v1/posts?page=${page}`);
-}
-
-export function getPost(slug: string) {
-  return apiGet<Post>(`/api/v1/posts/${encodeURIComponent(slug)}`);
-}
 
 /** URL の ?page= を解釈する。未指定は 1 ページ目、不正な値は null を返す */
 export function parsePage(value: string | string[] | undefined): number | null {

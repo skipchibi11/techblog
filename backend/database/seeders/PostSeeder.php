@@ -58,15 +58,21 @@ class PostSeeder extends Seeder
             );
         }
 
+        // 公開日時が同じ記事の並び順（後から作った記事が先）を確認するための記事
+        $this->seedPost('same-time-post', '同じ日時に公開した記事', $latest->copy()->subDays(2), '「サンプル記事 1」と同じ日時に公開した記事です。');
+
         $this->seedPost('draft-post', '下書きの記事', null, '公開されていない記事です。');
+
+        // 公開後に下書きへ戻した記事。公開日時が残る（ADR 0006）
+        $this->seedPost('unpublished-post', '公開を取り下げた記事', $latest, '公開後に下書きへ戻した記事です。', PostStatus::Draft);
     }
 
-    private function seedPost(string $slug, string $title, ?Carbon $publishedAt, string $body): void
+    private function seedPost(string $slug, string $title, ?Carbon $publishedAt, string $body, ?PostStatus $status = null): void
     {
         Post::query()->firstOrCreate(['slug' => $slug], [
             'title' => $title,
             'body' => $body,
-            'status' => $publishedAt === null ? PostStatus::Draft : PostStatus::Published,
+            'status' => $status ?? ($publishedAt === null ? PostStatus::Draft : PostStatus::Published),
             'published_at' => $publishedAt,
         ]);
     }

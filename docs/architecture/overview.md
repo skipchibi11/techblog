@@ -70,6 +70,7 @@ flowchart TB
 | 呼び出し元 | 接続先の環境変数 | ローカルでの値 | 備考 |
 |---|---|---|---|
 | Server Components | `API_INTERNAL_BASE_URL` | `http://backend:8000` | 実行時に読み込む。ブラウザには公開されない |
+| Server Components（Go 版 API） | `API_GO_INTERNAL_BASE_URL` | `http://backend-go:8000` | ローカル開発・CI 専用。設定した環境だけ、記事の画面に PHP / Go の切り替えボタンを表示する（[ADR 0007](../adr/0007-go-api-switching.md)）。本番では設定しない |
 | Client Components | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | **ビルド時に埋め込まれる**。CORS の対象 |
 
 - 存在しない記事などの 404 画面は、HTTP ステータス 200 と `noindex` で返る（Cache Components の仕様。[ADR 0003](../adr/0003-article-pages.md)）
@@ -115,6 +116,7 @@ sequenceDiagram
 /
 ├── frontend/          Next.js（src/app: ページ、src/components: UI、src/lib: API クライアント）
 ├── backend/           Laravel（app/Http/Controllers/Api: API、routes/api.php: ルーティング）
+├── backend-go/        記事の参照用 API の Go 実装（ローカル開発・CI 専用。ADR 0007）
 ├── infrastructure/    Terraform（modules/、environments/{dev,prod}/）
 ├── tests/e2e/         Playwright
 ├── docs/              設計ドキュメント
@@ -126,4 +128,5 @@ sequenceDiagram
 
 - 機能追加は、まず API（backend）と画面（frontend）を素直に実装し、重複が明確になってから共通化する
 - バックエンドは Laravel 標準の構成（Controller / FormRequest / Resource / Policy / Eloquent）を基本とし、Repository 層などの追加の抽象化は必要になるまで導入しない
+- 記事の更新処理には軽量な DDD を適用し、業務ルールを `Post` と値オブジェクトに置く（[ADR 0006](../adr/0006-lightweight-ddd.md)）
 - 非同期処理（画像変換、AI 処理等）が必要になった時点で、キュー（Cloud Tasks / Pub/Sub）を検討する（TODO）

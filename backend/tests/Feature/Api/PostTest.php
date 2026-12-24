@@ -101,6 +101,17 @@ class PostTest extends TestCase
         $this->getJson('/api/v1/posts/not-exists')->assertNotFound()->assertExactJson($expected);
     }
 
+    public function test_unpublished_post_is_hidden_even_with_published_at(): void
+    {
+        $post = Post::factory()->create(['slug' => 'unpublished']);
+        $post->unpublish();
+        $post->save();
+
+        $this->assertNotNull($post->refresh()->published_at);
+        $this->getJson('/api/v1/posts/unpublished')->assertNotFound();
+        $this->getJson('/api/v1/posts')->assertOk()->assertJsonPath('data', []);
+    }
+
     public function test_seeder_can_run_repeatedly_without_overwriting(): void
     {
         $this->seed(PostSeeder::class);
