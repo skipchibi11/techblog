@@ -18,6 +18,8 @@
 | ポートの公開範囲 | ホストの 127.0.0.1 にのみ公開し、LAN に公開しない | `compose.yaml` |
 | コンテナの実行ユーザー | frontend は `node`、backend は `app`（UID 1000）で実行し、root を避ける | `*/Dockerfile` |
 | フロントエンドのエラー表示 | ネットワークエラーの詳細を画面に表示しない | `frontend/src/lib/api.ts` |
+| 記事本文の XSS 対策 | 生の HTML を描画せず、`javascript:` などの URL を除去する | `frontend/src/components/ArticleBody.tsx` |
+| 下書きの非公開 | 公開済みの記事のみ返す。下書きは存在しない記事と同じ 404 を返す | `backend/app/Http/Controllers/Api/PostController.php` |
 | 依存パッケージの監査 | CI で `composer audit` を実行する | `.github/workflows/ci.yml` |
 | CI の権限 | ワークフローの `GITHUB_TOKEN` を `contents: read` に限定し、checkout 時に認証情報を残さない（`persist-credentials: false`）。Action はコミット SHA で固定する | `.github/workflows/ci.yml` |
 | npm のインストールスクリプト | npm 11 の既定動作で、未承認パッケージの install スクリプトを実行しない | — |
@@ -41,11 +43,11 @@
 |---|---|---|
 | 認証の突破 | Identity Platform、管理者の MFA | TODO |
 | 権限昇格 | backend の Policy で認可。frontend の表示制御に依存しない | TODO |
-| XSS | React のエスケープを基本とし、`dangerouslySetInnerHTML` は原則禁止。Markdown をレンダリングする場合はサニタイズする。CSP を設定する | TODO: CSP の内容 |
+| XSS | React のエスケープを基本とし、`dangerouslySetInnerHTML` は原則禁止。Markdown は react-markdown で描画し、生の HTML を解釈しない（`rehype-raw` を使わない）。CSP を設定する | TODO: CSP の内容 |
 | CSRF | Bearer トークン方式なら影響は限定的。Cookie 方式を採用する場合は SameSite と CSRF トークンで対策 | TODO: 認証方式に依存 |
 | SQL インジェクション | Eloquent / クエリビルダのバインドを使う。生 SQL に入力値を連結しない | 方針確定 |
 | 不正なファイルアップロード | 形式・サイズの検証、Cloud Storage への直接保存、公開 URL の制御 | TODO |
-| 総当たり・DoS | Cloud Armor のレート制限、Laravel の Rate Limiting | TODO |
+| 総当たり・DoS | Laravel の Rate Limiting。Cloud Armor は当面使わない（[ADR 0004](../adr/0004-api-switching-without-load-balancer.md)） | TODO: 本番公開前に実装 |
 | 依存パッケージの脆弱性 | `composer audit`・`npm audit`、Dependabot による更新 | Dependabot の更新 PR は設定済み（`.github/dependabot.yml`）。TODO: リポジトリ設定で Dependabot alerts / security updates を有効化、CI での `npm audit` |
 | コンテナの脆弱性 | Artifact Registry の脆弱性スキャン、ベースイメージの定期更新 | TODO |
 | 秘密情報の漏洩 | Secret Manager、GitHub の Environments シークレット、Secret scanning と Push protection | TODO: リポジトリ設定で有効化 |
@@ -53,7 +55,7 @@
 
 ## 5. HTTP セキュリティヘッダー（今後）
 
-- TODO: `Content-Security-Policy`、`Strict-Transport-Security`、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy` の値を確定し、Next.js / Laravel / ロードバランサのどこで付与するかを決める
+- TODO: `Content-Security-Policy`、`Strict-Transport-Security`、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy` の値を確定し、Next.js / Laravel のどちらで付与するかを決める
 
 ## 6. CI/CD のセキュリティ（今後）
 

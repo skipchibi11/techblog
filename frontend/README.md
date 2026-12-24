@@ -9,9 +9,11 @@ src/
 ├── app/
 │   ├── layout.tsx         共通レイアウト（ヘッダー・フッター）
 │   ├── page.tsx           トップページ（仮）
+│   ├── articles/          記事一覧・詳細
+│   ├── not-found.tsx      404 画面
 │   └── api-check/page.tsx API 接続確認
 ├── components/            UI コンポーネント（*.stories.tsx、*.test.tsx を同じ場所に置く）
-└── lib/api.ts             Laravel API クライアント
+└── lib/                   Laravel API クライアント（api.ts）、記事の取得（posts.ts）
 ```
 
 ## 環境変数

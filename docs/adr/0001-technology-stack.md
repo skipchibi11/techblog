@@ -27,6 +27,7 @@
 | React / React DOM | 19.3.1 | Next.js 16 の要件 |
 | TypeScript | **6.0.3**（最新は 7.1） | `typescript-eslint` 8.77 と `eslint-config-next` 16.5 の対応範囲が `>=4.8.4 <6.1.0` のため、7.x では Lint が動作しない。`strict: true` |
 | Tailwind CSS | 4.3.5 | Next.js 側は `@tailwindcss/turbopack`（create-next-app の既定）、Storybook（Vite）側は `@tailwindcss/vite` で処理する |
+| react-markdown / remark-gfm | 10.1.0 / 4.0.1 | 記事本文（Markdown）の表示。[ADR 0003](0003-article-pages.md) |
 | ESLint | **10.17.0** | 計画時は 9 系を予定していたが、ESLint 9 は npm 上でサポート終了（deprecated）と表示されていた。create-next-app 16.5 が ESLint 10 を標準採用しており、動作確認も成功したため 10 を採用した。ただし `eslint-config-next` が依存する `eslint-plugin-react` / `eslint-plugin-jsx-a11y` / `eslint-plugin-import` の `peerDependencies` は ESLint 9 までの宣言であり、**宣言上は対応範囲外**である。Lint の結果に異常があれば 9 系への切り戻しを検討する |
 | eslint-config-next | 16.5.3 | Next.js と同じバージョン |
 | Prettier | 3.10.3 | `eslint-config-prettier` 10 で ESLint との競合を無効化 |
@@ -85,7 +86,7 @@ create-next-app が生成した `next/font/google`（Geist）は、ビルド時�
 
 | 区分 | 技術 |
 |---|---|
-| インフラ | Google Cloud（Cloud Run、Cloud SQL、Cloud Storage、Artifact Registry、Identity Platform、Secret Manager、Cloud Logging、Cloud Monitoring、Cloud Load Balancing、Cloud Armor）、Terraform、Workload Identity Federation（GitHub Actions の OIDC） |
+| インフラ | Google Cloud（Cloud Run、Cloud SQL、Cloud Storage、Artifact Registry、Identity Platform、Secret Manager、Cloud Logging、Cloud Monitoring）、Terraform、Workload Identity Federation（GitHub Actions の OIDC）。Cloud Load Balancing と Cloud Armor は当面見送り（[ADR 0004](0004-api-switching-without-load-balancer.md)） |
 | AI・データ分析 | Vertex AI、Gemini、BigQuery、Python、RAG |
 
 TODO: Terraform と google プロバイダのバージョンは、インフラ構築フェーズで選定する。

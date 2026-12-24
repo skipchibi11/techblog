@@ -72,10 +72,10 @@ flowchart TB
 | Server Components | `API_INTERNAL_BASE_URL` | `http://backend:8000` | 実行時に読み込む。ブラウザには公開されない |
 | Client Components | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | **ビルド時に埋め込まれる**。CORS の対象 |
 
-- TODO: 本番での経路を確定する。候補は次の 2 つ
-  1. ロードバランサで `/api/*` を backend に振り分け、同一オリジンにする（CORS 不要）
-  2. API を別ドメイン（例: `api.example.com`）にし、CORS で許可する
-- TODO: `NEXT_PUBLIC_*` がビルド時に固定される点を踏まえ、環境ごとにイメージをビルドするか、同一オリジン構成にするかを決める
+- 存在しない記事などの 404 画面は、HTTP ステータス 200 と `noindex` で返る（Cache Components の仕様。[ADR 0003](../adr/0003-article-pages.md)）
+- 本番ではロードバランサを使わず、Next.js のサーバー側から `API_INTERNAL_BASE_URL` の URL を呼び出す。API の実装（Laravel / Go 等）の切り替えもこの変数で行う（[ADR 0004](../adr/0004-api-switching-without-load-balancer.md)）
+- 業務 API はブラウザから直接呼び出さない。`NEXT_PUBLIC_API_BASE_URL` は API 接続確認画面でのみ使う
+- TODO: 本番で API 接続確認画面を無効にするか（残す場合は `NEXT_PUBLIC_*` がビルド時に固定されるため、環境ごとのビルドが必要）
 
 ## 4. 環境変数による環境差異の管理
 

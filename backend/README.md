@@ -20,4 +20,5 @@ docker compose exec backend php artisan test        # テスト
 docker compose exec backend ./vendor/bin/pint       # フォーマット
 docker compose exec backend ./vendor/bin/pint --test
 docker compose exec backend php artisan migrate     # マイグレーション
+docker compose exec backend php artisan db:seed --class=PostSeeder  # サンプル記事の投入
 ```

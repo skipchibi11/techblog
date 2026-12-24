@@ -6,21 +6,15 @@
 
 ```mermaid
 flowchart TB
-  User[利用者] --> LB
+  User[利用者] -->|HTTPS| FE
 
   subgraph GCP["Google Cloud プロジェクト（環境ごと）"]
-    LB["Cloud Load Balancing<br/>（HTTPS / マネージド証明書）"]
-    Armor["Cloud Armor<br/>（WAF / レート制限）"]
-    LB --- Armor
-
     subgraph Run["Cloud Run"]
       FE["frontend サービス<br/>Next.js"]
       BE["backend サービス<br/>Laravel"]
     end
 
-    LB -->|"/*"| FE
-    LB -->|"/api/*（案）"| BE
-    FE -->|内部呼び出し| BE
+    FE -->|"API_INTERNAL_BASE_URL"| BE
 
     SQL[("Cloud SQL<br/>MySQL 8.4")]
     GCS[("Cloud Storage<br/>画像")]
@@ -65,13 +59,14 @@ flowchart TB
 | Identity Platform | 管理者の認証 | TODO: ログイン方式、MFA |
 | Secret Manager | DB パスワード、APP_KEY 等 | TODO: ローテーション方針 |
 | Cloud Logging / Monitoring | ログ・メトリクス・アラート | TODO: アラート条件、通知先、ログ保持期間 |
-| Cloud Load Balancing | HTTPS 終端、パスルーティング | TODO: 独自ドメイン、同一オリジン構成の採否 |
-| Cloud Armor | WAF、レート制限 | TODO: ルールセット |
+| Cloud Load Balancing、Cloud Armor | **当面は使わない**（[ADR 0004](../adr/0004-api-switching-without-load-balancer.md)） | 再検討の条件は ADR を参照 |
 | Workload Identity Federation | GitHub Actions（OIDC）から GCP へのキーレス認証 | TODO: 属性条件（リポジトリ・ブランチ・Environment の制限） |
 
 ## 3. ネットワーク（案）
 
-- Cloud Run backend の ingress を「内部 + ロードバランサ」に制限する
+- ロードバランサは置かず、frontend の Cloud Run の URL を公開する（[ADR 0004](../adr/0004-api-switching-without-load-balancer.md)）
+- TODO: backend を frontend からの呼び出しのみに限定する方法（ingress の制限、または Cloud Run の IAM 認証）
+- TODO: ロードバランサなしでの独自ドメインの設定方法
 - Cloud SQL はパブリック IP を持たせず、プライベート IP（Private Service Connect / Serverless VPC Access または Direct VPC egress）で接続する
 - TODO: VPC の設計、Cloud NAT の要否
 

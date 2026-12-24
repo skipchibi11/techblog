@@ -11,6 +11,7 @@ docker compose up -d --wait
 docker compose --profile e2e run --rm e2e
 ```
 
+- 記事のテストはサンプル記事（`PostSeeder`）を前提とします。`scripts/setup.sh` で投入されます
 - 公式イメージ `mcr.microsoft.com/playwright:v1.66.1-noble` を使うため、ホストへのブラウザのインストールは不要です
 - コンテナ内では、ブラウザから見た `localhost:3000` / `localhost:8000` を frontend / backend へ転送しています（[global-setup.ts](global-setup.ts)）。ブラウザ → API の CORS もローカル開発環境と同じ条件で検証できます
 - 結果は `results/` に出力されます（Git 管理対象外）
