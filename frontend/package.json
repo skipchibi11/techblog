@@ -23,8 +23,8 @@
     "remark-gfm": "4.0.1"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "^11.0.8",
-    "@storybook/nextjs-vite": "^11.0.8",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/nextjs-vite": "^11.1.0",
     "@tailwindcss/turbopack": "4.3.5",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
